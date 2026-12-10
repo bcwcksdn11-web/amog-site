@@ -24,6 +24,7 @@
   <p id="msg">통신사 본인인증 창을 여는 중이에요.</p>
   <a class="btn" id="go" href="#" hidden>본인인증 시작하기</a>
   <p></p>
+  <p id="err" style="font-size:13px;color:#a33;margin:0 0 20px"></p>
   <a class="btn ghost" id="back" href="amog://onboarding/verify-done?code=CANCEL" hidden>앱으로 돌아가기</a>
 </main>
 <script>
@@ -31,6 +32,7 @@
   const CHANNEL_KEY = 'channel-key-596e4df0-cceb-46fe-b862-dbd63ac2dca8';
   const q = new URLSearchParams(location.search);
   const id = q.get('id') || '';
+  const phone = (q.get('phone') || '').replace(/[^0-9]/g, '');
   const msg = t => (document.getElementById('msg').textContent = t);
   const back = p => {
     const u = 'amog://onboarding/verify-done?' + new URLSearchParams(p).toString();
@@ -46,7 +48,10 @@
       identityVerificationId: id,
       channelKey: CHANNEL_KEY,
       redirectUrl: 'https://amog.kr/verify-done',
-      windowType: { pc: 'POPUP', mobile: 'REDIRECTION' },
+      // 다날 권장 값: 만 19세 미만은 인증 창에서부터 막고, 서비스 주소 표시(KISA ePrivacy)
+      bypass: { danal: { AGELIMIT: 19, CPTITLE: 'amog.kr' } },
+      // 앱이 로그인 번호를 넘겨주면 인증 창의 전화번호를 그 번호로 고정 (다른 번호 인증 방지)
+      ...(/^01[0-9]{8,9}$/.test(phone) ? { customer: { phoneNumber: phone } } : {}),
     })
       .then(r => {
         // 휴대폰은 redirectUrl 로 넘어가서 여기까지 오지 않는다 (PC 팝업일 때만)
@@ -58,7 +63,7 @@
         // 팝업 차단 등: 버튼을 눌러 다시 시작할 수 있게
         msg('아래 버튼을 눌러 본인인증을 시작해 주세요.');
         document.getElementById('go').hidden = false;
-        console.warn(e);
+        document.getElementById('err').textContent = String((e && e.message) || e || '');
       });
   };
   if (!/^amog-[A-Za-z0-9_-]{8,60}$/.test(id)) {
