@@ -15,13 +15,16 @@
   p { font-size: 16px; line-height: 1.6; color: #767676; margin: 0 0 28px; }
   a.btn { display: block; text-align: center; padding: 16px; border-radius: 14px; background: #1c1b1a; color: #fff; text-decoration: none; font-weight: 600; }
   a.btn[hidden] { display: none; }
+  a.btn.ghost { background: transparent; color: #1c1b1a; border: 1px solid #d9d6d1; }
 </style>
 </head>
 <body>
 <main>
   <h1>본인인증</h1>
   <p id="msg">통신사 본인인증 창을 여는 중이에요.</p>
-  <a class="btn" id="back" href="amog://onboarding/verify-done?code=CANCEL" hidden>앱으로 돌아가기</a>
+  <a class="btn" id="go" href="#" hidden>본인인증 시작하기</a>
+  <p></p>
+  <a class="btn ghost" id="back" href="amog://onboarding/verify-done?code=CANCEL" hidden>앱으로 돌아가기</a>
 </main>
 <script>
   const STORE_ID = 'store-d39f2c04-2ea3-48f3-a2ed-ac97b2ac8c66';
@@ -36,26 +39,42 @@
     a.hidden = false;
     location.href = u;
   };
-  if (!/^amog-[A-Za-z0-9_-]{8,60}$/.test(id)) {
-    msg('잘못된 주소예요. 아모그 앱에서 다시 시작해 주세요.');
-    document.getElementById('back').hidden = false;
-  } else {
-    PortOne.requestIdentityVerification({
+  const start = () => {
+    msg('통신사 본인인증 창을 여는 중이에요.');
+    return PortOne.requestIdentityVerification({
       storeId: STORE_ID,
       identityVerificationId: id,
       channelKey: CHANNEL_KEY,
       redirectUrl: 'https://amog.kr/verify-done',
+      windowType: { pc: 'POPUP', mobile: 'REDIRECTION' },
     })
       .then(r => {
-        // 휴대폰은 보통 redirectUrl 로 넘어가서 여기까지 오지 않는다 (PC·팝업 방식일 때만)
+        // 휴대폰은 redirectUrl 로 넘어가서 여기까지 오지 않는다 (PC 팝업일 때만)
         if (!r) return;
         if (r.code) back({ id, code: r.code, message: r.message || '' });
         else back({ id });
       })
       .catch(e => {
-        msg('인증 창을 열지 못했어요. 앱으로 돌아가 다시 시도해 주세요.');
-        back({ id, code: 'ERROR', message: String((e && e.message) || e) });
+        // 팝업 차단 등: 버튼을 눌러 다시 시작할 수 있게
+        msg('아래 버튼을 눌러 본인인증을 시작해 주세요.');
+        document.getElementById('go').hidden = false;
+        console.warn(e);
       });
+  };
+  if (!/^amog-[A-Za-z0-9_-]{8,60}$/.test(id)) {
+    msg('잘못된 주소예요. 아모그 앱에서 다시 시작해 주세요.');
+    document.getElementById('back').hidden = false;
+  } else {
+    document.getElementById('go').addEventListener('click', e => {
+      e.preventDefault();
+      document.getElementById('go').hidden = true;
+      start();
+    });
+    document.getElementById('back').href = 'amog://onboarding/verify-done?' + new URLSearchParams({ id, code: 'CANCEL' }).toString();
+    document.getElementById('back').hidden = false;
+    // 휴대폰(사파리)은 바로 시작, 그 밖에는 버튼으로 (팝업 차단 방지)
+    if (/iPhone|iPad|Android/i.test(navigator.userAgent)) start();
+    else { msg('아래 버튼을 눌러 본인인증을 시작해 주세요.'); document.getElementById('go').hidden = false; }
   }
 </script>
 </body>
