@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>본인인증 · 아모그</title>
+<!-- 포트원 본인인증이 끝나면 여기로 온다 (?identityVerificationId=...&code=...&message=...). 결과를 들고 앱으로 돌아간다.
+     결과 판단은 앱이 아니라 서버(identity-verify)가 포트원에 직접 물어서 한다 -->
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; background: #faf8f5; color: #1c1b1a; }
+  main { max-width: 420px; margin: 0 auto; padding: 72px 24px; }
+  h1 { font-size: 24px; margin: 0 0 12px; }
+  p { font-size: 16px; line-height: 1.6; color: #767676; margin: 0 0 28px; }
+  a.btn { display: block; text-align: center; padding: 16px; border-radius: 14px; background: #1c1b1a; color: #fff; text-decoration: none; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <h1>본인인증</h1>
+  <p id="msg">아모그 앱으로 돌아가는 중이에요.</p>
+  <a class="btn" id="back" href="amog://onboarding/verify-done?code=CANCEL">앱으로 돌아가기</a>
+</main>
+<script>
+  const q = new URLSearchParams(location.search);
+  const id = q.get('identityVerificationId') || '';
+  const p = { id };
+  if (q.get('code')) {
+    p.code = q.get('code');
+    p.message = q.get('message') || '';
+    document.getElementById('msg').textContent = '본인인증이 끝나지 않았어요. 앱으로 돌아가 다시 시도해 주세요.';
+  }
+  const u = 'amog://onboarding/verify-done?' + new URLSearchParams(p).toString();
+  document.getElementById('back').href = u;
+  location.href = u;
+</script>
+</body>
+</html>
