@@ -1,11 +1,11 @@
-// 다음 목요일 낮 12시(한국 시각)까지 남은 시간
+// 다음 금요일 낮 12시(한국 시각)까지 남은 시간 (무료 회원 편지 날, 0058)
 (function () {
   var el = document.querySelector('#count b');
   if (el) {
     var tick = function () {
       var now = Date.now();
       var kst = new Date(now + 9 * 3600e3);
-      var d = (4 - kst.getUTCDay() + 7) % 7;
+      var d = (5 - kst.getUTCDay() + 7) % 7;
       var t = Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate() + d, 3, 0, 0); // 12시 KST = 03시 UTC
       if (t <= now) t += 7 * 864e5;
       var s = Math.floor((t - now) / 1000);
