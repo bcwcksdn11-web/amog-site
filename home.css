@@ -193,3 +193,4 @@ body.home .top, body.home footer { max-width: 1080px; }
 .hero-cta { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .n-store { margin-top: 28px; }
 .l-cta .store img { height: 48px; }
+.n-android { margin: 16px 0 0; font-size: 14px; color: var(--grey); }
