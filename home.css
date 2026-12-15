@@ -185,3 +185,11 @@ body.home .top, body.home footer { max-width: 1080px; }
 @keyframes stay { from { width: 35%; } to { width: 88%; } }
 .l-foot { font-size: 9.5px; color: var(--grey); margin-top: 18px; }
 .n-done { text-align: center; color: var(--ink); font-size: 16px; padding: 18px 0; }
+
+/* App Store 배지 (2026-12 출시): Apple 공식 배지 그대로, 크기만 맞춤. 여백은 배지 높이의 1/4 이상 */
+.store { display: inline-block; line-height: 0; }
+.store img { height: 48px; width: auto; }
+.store:hover { opacity: .85; }
+.hero-cta { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.n-store { margin-top: 28px; }
+.l-cta .store img { height: 48px; }
